@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow – Mission Control</title>
+  <link rel="stylesheet" href="src/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ── Auth Screen ── -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">TaskFlow</div>
+    <div class="auth-tagline">Smart task management for focused teams</div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuthTab('login')">Sign In</div>
+      <div class="auth-tab" onclick="switchAuthTab('register')">Register</div>
+    </div>
+
+    <div id="login-form" class="auth-form active">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="login-email" type="email" placeholder="you@example.com" value="demo@taskflow.io" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="login-pass" type="password" placeholder="••••••••" value="demo1234" />
+      </div>
+      <button class="btn btn-primary auth-action" onclick="doLogin()">Sign In</button>
+      <div class="auth-divider">— or —</div>
+      <button class="demo-btn" onclick="demoLogin()">⚡ Continue with Demo Account</button>
+    </div>
+
+    <div id="register-form" class="auth-form">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" id="reg-name" type="text" placeholder="Alex Johnson" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="reg-email" type="email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="reg-pass" type="password" placeholder="min. 6 characters" />
+      </div>
+      <button class="btn btn-primary auth-action" onclick="doRegister()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ── -->
+<div id="toast" class="toast"></div>
+
+<!-- ── Task Modal ── -->
+<div id="task-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">New Task</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Task Title *</label>
+        <input class="form-input" id="task-title-input" placeholder="What needs to be done?" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="task-desc-input" placeholder="Add details, context, or notes..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-select" id="task-pri-input">
+            <option value="high">🔴 High</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-select" id="task-cat-input">
+            <option value="dev">Development</option>
+            <option value="design">Design</option>
+            <option value="marketing">Marketing</option>
+            <option value="ops">Operations</option>
+            <option value="research">Research</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Due Date</label>
+          <input class="form-input" id="task-due-input" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="task-status-input">
+            <option value="todo">To Do</option>
+            <option value="inprogress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── App Shell ── -->
+<div id="app" style="display:none;">
+
+  <div id="sidebar">
+    <div class="logo">TaskFlow<span>Mission Control</span></div>
+    <div class="nav-section">
+      <div class="nav-label">Views</div>
+      <div class="nav-item active" onclick="switchView('list')"><span class="icon">☰</span> List<span class="nav-badge" id="nb-all">0</span></div>
+      <div class="nav-item" onclick="switchView('kanban')"><span class="icon">⊞</span> Kanban</div>
+    </div>
+    <div class="nav-section" style="margin-top:8px;">
+      <div class="nav-label">Filter by</div>
+      <div class="nav-item" onclick="filterSidebar('high')"><span class="icon">🔴</span> High Priority</div>
+      <div class="nav-item" onclick="filterSidebar('medium')"><span class="icon">🟡</span> Medium Priority</div>
+      <div class="nav-item" onclick="filterSidebar('todo')"><span class="icon">⭕</span> To Do</div>
+      <div class="nav-item" onclick="filterSidebar('inprogress')"><span class="icon">⟳</span> In Progress</div>
+      <div class="nav-item" onclick="filterSidebar('done')"><span class="icon">✓</span> Done</div>
+    </div>
+    <div class="sidebar-spacer"></div>
+    <div class="user-card">
+      <div class="avatar" id="user-avatar">?</div>
+      <div class="user-info">
+        <div class="user-name" id="user-name-display">Loading...</div>
+        <div class="user-role">Team Member</div>
+      </div>
+      <div class="logout-btn" onclick="doLogout()" title="Sign out">⏻</div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="topbar">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="view-title">All Tasks</div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" placeholder="Search tasks..." id="search-input" oninput="renderAll()" />
+      </div>
+      <button class="ai-toggle-btn" id="ai-toggle" onclick="toggleAI()">
+        <span class="ai-dot-sm"></span> AI Assistant
+      </button>
+      <button class="add-btn" onclick="openModal()">+ Add Task</button>
+    </div>
+
+    <div style="display:flex;flex:1;overflow:hidden;">
+      <div id="content">
+        <div id="view-list" class="view active">
+          <div class="stats-row" id="stats-row"></div>
+          <div class="filter-bar">
+            <button class="filter-chip active" onclick="setFilter('all',this)">All</button>
+            <button class="filter-chip" onclick="setFilter('todo',this)">To Do</button>
+            <button class="filter-chip" onclick="setFilter('inprogress',this)">In Progress</button>
+            <button class="filter-chip" onclick="setFilter('done',this)">Done</button>
+            <div class="spacer"></div>
+            <select class="sort-select" id="sort-select" onchange="renderAll()">
+              <option value="created">Newest First</option>
+              <option value="due">Due Date</option>
+              <option value="priority">Priority</option>
+            </select>
+          </div>
+          <div class="tasks-grid" id="tasks-list"></div>
+        </div>
+        <div id="view-kanban" class="view">
+          <div class="kanban-board" id="kanban-board"></div>
+        </div>
+      </div>
+
+      <div class="ai-panel" id="ai-panel">
+        <div class="ai-panel-inner">
+          <div class="ai-title"><span class="ai-dot"></span> AI Assistant</div>
+          <div class="ai-subtitle">Powered by Claude · Ask anything about your tasks</div>
+          <div class="ai-messages" id="ai-messages">
+            <div class="ai-msg assistant">Hi! I'm your task assistant. Ask me to summarize your tasks, suggest priorities, create new tasks, or anything else!</div>
+          </div>
+          <div class="ai-input-row">
+            <input class="ai-input" id="ai-input" placeholder="Ask Claude..." onkeydown="if(event.key==='Enter')sendAI()" />
+            <button class="ai-send" onclick="sendAI()">↑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="src/app.js"></script>
+</body>
+</html>
